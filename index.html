@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>პროგრამირება - პრეზენტაცია</title>
+    <style>
+        :root {
+            --bg-dark: #0a0a1a;
+            --bg-card: #12122a;
+            --accent-cyan: #00e5ff;
+            --accent-purple: #b388ff;
+            --accent-pink: #ff4081;
+            --accent-green: #69f0ae;
+            --accent-orange: #ffab40;
+            --accent-yellow: #ffd740;
+            --text-primary: #e8e8f0;
+            --text-secondary: #b0b0c8;
+            --glass-bg: rgba(18, 18, 42, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --shadow-glow: 0 0 60px rgba(0, 229, 255, 0.15);
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 10px;
+            --transition-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Noto Sans Georgian', 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            position: relative;
+        }
+
+        /* 星空粒子背景 */
+        .particles-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: white;
+            animation: floatUp linear infinite;
+            opacity: 0;
+        }
+        @keyframes floatUp {
+            0% {
+                transform: translateY(105vh) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(-10vh) scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        /* 主导航容器 */
+        .presentation-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 幻灯片视口 */
+        .slides-viewport {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            perspective: 1000px;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            transform: translateX(80px) scale(0.92);
+            transition: all 0.7s var(--transition-smooth);
+            pointer-events: none;
+            will-change: transform, opacity;
+        }
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+            pointer-events: all;
+            z-index: 10;
+        }
+        .slide.exit-left {
+            opacity: 0;
+            transform: translateX(-80px) scale(0.92);
+            pointer-events: none;
+            z-index: 5;
+        }
+        .slide.exit-right {
+            opacity: 0;
+            transform: translateX(80px) scale(0.92);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* 幻灯片卡片 */
+        .slide-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: clamp(24px, 4vw, 50px) clamp(20px, 5vw, 60px);
+            max-width: 950px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-glow), 0 20px 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+            transition: all 0.5s var(--transition-smooth);
+            animation: cardPulse 8s ease-in-out infinite;
+        }
+        @keyframes cardPulse {
+            0%,
+            100% {
+                box-shadow: var(--shadow-glow), 0 20px 60px rgba(0, 0, 0, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 80px rgba(179, 136, 255, 0.25), 0 20px 70px rgba(0, 0, 0, 0.6);
+            }
+        }
+        .slide-card::-webkit-scrollbar {
+            width: 4px;
+        }
+        .slide-card::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+
+        /* 装饰线 */
+        .slide-card::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: 30px;
+            right: 30px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-cyan), var(--accent-purple), var(--accent-pink), transparent);
+            border-radius: 2px;
+            animation: lineShimmer 4s ease-in-out infinite;
+        }
+        @keyframes lineShimmer {
+            0%,
+            100% {
+                opacity: 0.5;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* 标题样式 */
+        .slide-icon {
+            font-size: clamp(40px, 7vw, 70px);
+            display: block;
+            text-align: center;
+            margin-bottom: 10px;
+            animation: iconBounce 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 20px rgba(0, 229, 255, 0.4));
+        }
+        @keyframes iconBounce {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-14px);
+            }
+            50% {
+                transform: translateY(0);
+            }
+            70% {
+                transform: translateY(-7px);
+            }
+        }
+        .slide-title {
+            font-size: clamp(26px, 5vw, 48px);
+            font-weight: 800;
+            text-align: center;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple), var(--accent-pink));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+        .slide-subtitle {
+            font-size: clamp(14px, 2vw, 18px);
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 28px;
+            font-weight: 400;
+            letter-spacing: 0.03em;
+        }
+        .slide-content {
+            font-size: clamp(14px, 2.2vw, 17px);
+            line-height: 1.8;
+            color: var(--text-primary);
+            text-align: justify;
+        }
+        .slide-content p {
+            margin-bottom: 14px;
+        }
+        .highlight {
+            color: var(--accent-cyan);
+            font-weight: 600;
+        }
+        .highlight-purple {
+            color: var(--accent-purple);
+            font-weight: 600;
+        }
+        .highlight-pink {
+            color: var(--accent-pink);
+            font-weight: 600;
+        }
+        .highlight-green {
+            color: var(--accent-green);
+            font-weight: 600;
+        }
+        .highlight-orange {
+            color: var(--accent-orange);
+            font-weight: 600;
+        }
+
+        /* 特性网格 */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-top: 18px;
+        }
+        .feature-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: var(--radius-md);
+            padding: 18px 16px;
+            text-align: center;
+            transition: all 0.35s var(--transition-smooth);
+            cursor: default;
+            position: relative;
+            overflow: hidden;
+        }
+        .feature-item:hover {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+        }
+        .feature-item .feat-icon {
+            font-size: 36px;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .feature-item .feat-title {
+            font-weight: 700;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+        .feature-item .feat-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* 代码块样式 */
+        .code-block {
+            background: #0d0d22;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-sm);
+            padding: 16px 20px;
+            font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+            font-size: clamp(12px, 1.6vw, 14px);
+            line-height: 1.7;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            color: #c9d1d9;
+            margin: 14px 0;
+            position: relative;
+        }
+        .code-block .keyword {
+            color: #ff79c6;
+        }
+        .code-block .string {
+            color: #f1fa8c;
+        }
+        .code-block .func {
+            color: #50fa7b;
+        }
+        .code-block .comment {
+            color: #6272a4;
+        }
+        .code-block .number {
+            color: #bd93f9;
+        }
+        .code-dot {
+            position: absolute;
+            top: 12px;
+            left: 16px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ff5f56;
+            box-shadow: 18px 0 0 #ffbd2e, 36px 0 0 #27c93f;
+        }
+        .code-block.with-dots {
+            padding-top: 32px;
+        }
+
+        /* 时间线 */
+        .timeline {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: center;
+            margin-top: 16px;
+        }
+        .timeline-item {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: var(--radius-md);
+            padding: 14px 18px;
+            text-align: center;
+            min-width: 100px;
+            flex: 1 1 120px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s;
+        }
+        .timeline-item:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 25px rgba(0, 229, 255, 0.2);
+        }
+        .timeline-year {
+            font-weight: 800;
+            font-size: 20px;
+            color: var(--accent-cyan);
+        }
+        .timeline-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* 导航控件 */
+        .nav-controls {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: rgba(18, 18, 42, 0.8);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 50px;
+            padding: 10px 22px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+        }
+        .nav-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.04);
+            color: white;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 25px rgba(0, 229, 255, 0.35);
+            transform: scale(1.08);
+        }
+        .nav-btn:active {
+            transform: scale(0.93);
+            transition: transform 0.1s;
+        }
+        .nav-dots {
+            display: flex;
+            gap: 8px;
+        }
+        .nav-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.25);
+            cursor: pointer;
+            transition: all 0.4s var(--transition-smooth);
+            border: none;
+            outline: none;
+        }
+        .nav-dot.active {
+            background: var(--accent-cyan);
+            box-shadow: 0 0 16px var(--accent-cyan);
+            width: 32px;
+            border-radius: 20px;
+        }
+        .nav-dot:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+        .slide-counter {
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .slide {
+                padding: 10px;
+            }
+            .slide-card {
+                padding: 22px 18px;
+                border-radius: var(--radius-md);
+                max-height: 80vh;
+            }
+            .feature-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            .feature-item {
+                padding: 12px 10px;
+            }
+            .nav-controls {
+                bottom: 18px;
+                gap: 8px;
+                padding: 8px 16px;
+                border-radius: 40px;
+            }
+            .nav-btn {
+                width: 36px;
+                height: 36px;
+                font-size: 16px;
+            }
+            .nav-dot {
+                width: 8px;
+                height: 8px;
+            }
+            .nav-dot.active {
+                width: 24px;
+            }
+            .timeline {
+                gap: 8px;
+            }
+            .timeline-item {
+                padding: 10px 12px;
+                min-width: 70px;
+                flex: 1 1 80px;
+            }
+            .timeline-year {
+                font-size: 16px;
+            }
+        }
+        @media (max-width: 400px) {
+            .feature-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+            }
+            .feature-item .feat-icon {
+                font-size: 26px;
+            }
+            .feature-item .feat-title {
+                font-size: 12px;
+            }
+            .feature-item .feat-desc {
+                font-size: 10px;
+            }
+            .slide-card {
+                padding: 16px 12px;
+            }
+            .nav-controls {
+                padding: 6px 10px;
+                gap: 4px;
+            }
+        }
+
+        /* 键盘提示 */
+        .keyboard-hint {
+            position: fixed;
+            top: 16px;
+            right: 20px;
+            z-index: 101;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.4);
+            letter-spacing: 0.04em;
+            pointer-events: none;
+            text-align: right;
+        }
+        @media (max-width: 600px) {
+            .keyboard-hint {
+                display: none;
+            }
+        }
+
+        /* 加载过渡 */
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: var(--bg-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.6s, visibility 0.6s;
+        }
+        .loading-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .loader-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255, 255, 255, 0.15);
+            border-top-color: var(--accent-cyan);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 加载画面 -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loader-spinner"></div>
+    </div>
+
+    <!-- 星空粒子背景 -->
+    <div class="particles-bg" id="particlesBg"></div>
+
+    <!-- 键盘提示 -->
+    <div class="keyboard-hint">⌨️ ისრები / სვაიპი ნავიგაციისთვის</div>
+
+    <!-- 演示主容器 -->
+    <div class="presentation-container" id="presentationContainer">
+        <div class="slides-viewport" id="slidesViewport">
+
+            <!-- ============ 幻灯片 1: 标题页 ============ -->
+            <div class="slide active" data-index="0">
+                <div class="slide-card">
+                    <span class="slide-icon">💻</span>
+                    <h1 class="slide-title">პროგრამირების სამყარო</h1>
+                    <p class="slide-subtitle">შესავალი კოდის, ალგორითმებისა და ტექნოლოგიების უსაზღვრო სამყაროში</p>
+                    <div class="slide-content">
+                        <p>
+                            <span class="highlight">პროგრამირება</span> არის პროცესი, რომლის დროსაც ადამიანი კომპიუტერს
+                            აწვდის ინსტრუქციებს კონკრეტული ამოცანების შესასრულებლად. ეს არის ხელოვნება, მეცნიერება და
+                            ინჟინერია ერთად — <span class="highlight-purple">ლოგიკის</span>,
+                            <span class="highlight-pink">კრეატიულობის</span> და <span class="highlight-green">პრობლემების
+                                გადაჭრის</span> უნიკალური ნაზავი.
+                        </p>
+                        <p>
+                            დღეს პროგრამირება ყველგანაა: ტელეფონებში, ავტომობილებში, სამედიცინო მოწყობილობებში,
+                            თანამგზავრებსა და ხელოვნურ ინტელექტში. ის გვაძლევს ძალას შევქმნათ ის, რაც მხოლოდ
+                            წარმოსახვაში არსებობდა.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ 幻灯片 2: რა არის პროგრამირება ============ -->
+            <div class="slide" data-index="1">
+                <div class="slide-card">
+                    <span class="slide-icon">🧠</span>
+                    <h2 class="slide-title">რა არის პროგრამირება?</h2>
+                    <p class="slide-subtitle">კომპიუტერთან კომუნიკაციის ხელოვნება</p>
+                    <div class="slide-content">
+                        <p>
+                            პროგრამირება არის <span class="highlight">ინსტრუქციების თანმიმდევრობის</span> შექმნა,
+                            რომელსაც კომპიუტერი ასრულებს. წარმოიდგინეთ რეცეპტი: ყოველი ნაბიჯი ზუსტად უნდა იყოს
+                            აღწერილი, რათა შედეგი სწორი გამოვიდეს. ანალოგიურად, პროგრამისტი წერს
+                            <span class="highlight-purple">კოდს</span> — ენას, რომელიც კომპიუტერს ესმის.
+                        </p>
+                        <div class="code-block with-dots">
+                            <span class="code-dot"></span>
+                            <span class="comment">// მარტივი მისალმების პროგრამა JavaScript-ზე</span>
+                            <span class="keyword">function</span> <span class="func">greet</span>(<span class="keyword">name</span>) {
+                            <span class="keyword">return</span> <span class="string">`გამარჯობა, ${name}!`</span>;
+                            }
+                            <span class="keyword">const</span> message = <span class="func">greet</span>(<span class="string">"სამყარო"</span>);
+                            console.<span class="func">log</span>(message); <span class="comment">// გამარჯობა, სამყარო!</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ 幻灯片 3: პროგრამირების ენები ============ -->
+            <div class="slide" data-index="2">
+                <div class="slide-card">
+                    <span class="slide-icon">🌐</span>
+                    <h2 class="slide-title">პროგრამირების ენები</h2>
+                    <p class="slide-subtitle">მრავალფეროვანი ინსტრუმენტები სხვადასხვა ამოცანისთვის</p>
+                    <div class="feature-grid">
+                        <div class="feature-item">
+                            <span class="feat-icon">🐍</span>
+                            <span class="feat-title highlight-green">Python</span>
+                            <span class="feat-desc">მარტივი, ძლიერი. იდეალურია AI-სთვის, მონაცემთა ანალიზისთვის.</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feat-icon">☕</span>
+                            <span class="feat-title highlight-orange">Java</span>
+                            <span class="feat-desc">მძლავრი, მრავალპლატფორმული. ბიზნეს აპლიკაციების სტანდარტი.</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feat-icon">⚡</span>
+                            <span class="feat-title highlight">JavaScript</span>
+                            <span class="feat-desc">ვებგვერდების სული. ყველგანაა — ბრაუზერში თუ სერვერზე.</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feat-icon">🦀</span>
+                            <span class="feat-title highlight-orange">Rust</span>
+                            <span class="feat-desc">უსაფრთხო, სწრაფი. სისტემური პროგრამირების მომავალი.</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feat-icon">🔷</span>
+                            <span class="feat-title highlight-purple">C++</span>
+                            <span class="feat-desc">მაღალი წარმადობა. თამაშები, ოპერაციული სისტემები.</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feat-icon">💎</span>
+                            <span class="feat-title highlight-pink">Ruby</span>
+                            <span class="feat-desc">ელეგანტური სინტაქსი. ვებ-დეველოპმენტი სიამოვნებით.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ 幻灯片 4: ვებ-დეველოპმენტი ============ -->
+            <div class="slide" data-index="3">
+                <div class="slide-card">
+                    <span class="slide-icon">🌍</span>
+                    <h2 class="slide-title">ვებ-დეველოპმენტი</h2>
+                    <p class="slide-subtitle">ინტერნეტის ხერხემალი — Frontend & Backend</p>
+                    <div class="slide-content">
+                        <p>
+                            ვებ-დეველოპმენტი იყოფა ორ ძირითად ნაწილად:
+                            <span class="highlight">Frontend</span> (მომხმარებლის ინტერფეისი) და
+                            <span class="highlight-purple">Backend</span> (სერვერული ლოგიკა).
+                            Frontend-ში ვიყენებთ <span class="highlight-green">HTML</span>-ს,
+                            <span class="highlight-pink">CSS</span>-სა და <span class="highlight-orange">JavaScript</span>-ს.
+                            Backend-ში კი — Node.js, Python, PHP, Java და სხვა.
+                        </p>
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-year">HTML</div>
+                                <div class="timeline-label">სტრუქტურა</div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-year">CSS</div>
+                                <div class="timeline-label">დიზაინი</div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-year">JS</div>
+                                <div class="timeline-label">ინტერაქცია</div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-year">API</div>
+                                <div class="timeline-label">კავშირი</div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-year">DB</div>
+                                <div class="timeline-label">მონაცემები</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ 幻灯片 5: ალგორითმები ============ -->
+            <div class="slide" data-index="4">
+                <div class="slide-card">
+                    <span class="slide-icon">🔢</span>
+                    <h2 class="slide-title">ალგორითმები</h2>
+                    <p class="slide-subtitle">პრობლემების გადაჭრის ეტაპობრივი გზა</p>
+                    <div class="slide-content">
+                        <p>
+                            <span class="highlight">ალგორითმი</span> არის ნაბიჯ-ნაბიჯ ინსტრუქცია, რომელსაც მივყავართ
+                            კონკრეტულ შედეგამდე. ყოველდღიურ ცხოვრებაშიც ვიყენებთ ალგორითმებს: ჩაის დაყენება,
+                            გზის პოვნა რუკაზე, რეცეპტის მიხედვით კერძის მომზადება.
+                        </p>
+                        <p>
+                            პროგრამირებაში ალგორითმები <span class="highlight-purple">ოპტიმიზაციის</span> საშუალებას
+                            გვაძლევს. მაგალითად, <span class="highlight-green">სორტირების ალგორითმები</span>
+                            (Bubble Sort, Quick Sort, Merge Sort) მონაცემებს სწრაფად ალაგებს, ხოლო
+                            <span class="highlight-orange">ძიების ალგორითმები</span> (Binary Search) მყისიერად
+                            პოულობს საჭირო ინფორმაციას.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ 幻灯片 6: მონაცემთა სტრუქტურები ============ -->
+            <div class="slide" data-index="5">
+                <div class="slide-card">
+                    <span class="slide-icon">🗂️</span>
+                    <h2 class="slide-title">მონაცემთა სტრუქტურები</h2>
+                    <p class="slide-subtitle">ინფორმაციის ორგანიზების ჭკვიანი გზები</p>
+                    <div class="feature-grid">
+                        <div class="feature-item">
+                            <span class="feat-icon">📋</span>
+                            <span class="feat-title highlight">Array / მასივი</span>
+                            <span class="feat-desc">ელემენტების მოწესრიგებული სია, ინდექსით წვდომა.</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feat-icon">🔗</span>
+                            <span class="feat-title highlight-purple">Linked List</span>
+                            <span class="feat-desc">კვანძები, რომლებიც ერთმანეთზე მიუთითებენ.</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feat-icon">📚</span>
+                            <span class="feat-title highlight-green">Stack / Queue</span>
+                            <span class="feat-desc">LIFO & FIFO — მონაცემთა ნაკადის მართვა.</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feat-icon">🌳</span>
+                            <span class="feat-title highlight-orange">Tree / Graph</span>
+                            <span class="feat-desc">იერარქიული და ქსელური სტრუქტურები.</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feat-icon">🗝️</span>
+                            <span class="feat-title highlight-pink">Hash Table</span>
+                            <span class="feat-desc">გასაღებ-მნიშვნელობის წყვილი, მყისიერი ძიება.</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feat-icon">📦</span>
+                            <span class="feat-title">Struct / Object</span>
+                            <span class="feat-desc">რთული მონაცემების ერთიანობაში შენახვა.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ 幻灯片 7: ხელოვნური ინტელექტი ============ -->
+            <div class="slide" data-index="6">
+                <div class="slide-card">
+                    <span class="slide-icon">🤖</span>
+                    <h2 class="slide-title">ხელოვნური ინტელექტი & ML</h2>
+                    <p class="slide-subtitle">როცა მანქანები სწავლობენ ფიქრს</p>
+                    <div class="slide-content">
+                        <p>
+                            <span class="highlight">ხელოვნური ინტელექტი (AI)</span> პროგრამირების ერთ-ერთი ყველაზე
+                            მძლავრი მიმართულებაა. <span class="highlight-purple">მანქანური სწავლება (ML)</span>
+                            საშუალებას აძლევს კომპიუტერებს ისწავლონ მონაცემებიდან, ხოლო
+                            <span class="highlight-green">ღრმა სწავლება (Deep Learning)</span> ნეირონული ქსელების
+                            მეშვეობით ადამიანის ტვინის მსგავსად მუშაობს.
+                        </p>
+                        <p>
+                            AI გამოიყენება: <span class="highlight-orange">ჯანდაცვაში</span> (დიაგნოსტიკა),
+                            <span class="highlight-pink">ფინანსებში</span> (თაღლითობის აღმოჩენა),
+                            <span class="highlight">ტრანსპორტში</span> (თვითმართვადი მანქანები) და
+                            <span class="highlight-purple">გართობაში</span> (რეკომენდაციის სისტემები).
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ 幻灯片 8: უსაფრთხოება ============ -->
+            <div class="slide" data-index="7">
+                <div class="slide-card">
+                    <span class="slide-icon">🔒</span>
+                    <h2 class="slide-title">კიბერუსაფრთხოება</h2>
+                    <p class="slide-subtitle">კოდის დაცვა ციფრულ სამყაროში</p>
+                    <div class="slide-content">
+                        <p>
+                            <span class="highlight">უსაფრთხოება</span> პროგრამირების განუყოფელი ნაწილია.
+                            ყოველი დაწერილი კოდი პოტენციურად დაუცველია, თუ არ ვიცავთ
+                            <span class="highlight-purple">საუკეთესო პრაქტიკებს</span>.
+                        </p>
+                        <p>
+                            ძირითადი პრინციპები: <span class="highlight-green">ვალიდაცია</span> (შეყვანის შემოწმება),
+                            <span class="highlight-orange">ავთენტიფიკაცია</span> (ვინაობის დადასტურება),
+                            <span class="highlight-pink">შიფრაცია</span> (მონაცემთა დაცვა) და
+                            <span class="highlight">რეგულარული განახლებები</span>.
+                        </p>
+                        <div class="code-block with-dots">
+                            <span class="code-dot"></span>
+                            <span class="comment">// პაროლის ჰეშირების მაგალითი (bcrypt)</span>
+                            <span class="keyword">const</span> bcrypt = <span class="func">require</span>(<span
+                                class="string">'bcrypt'</span>);
+                            <span class="keyword">const</span> saltRounds = <span class="number">12</span>;
+                            <span class="keyword">const</span> hashedPassword = <span class="keyword">await</span>
+                            bcrypt.<span class="func">hash</span>(password, saltRounds);
+                            <span class="comment">// არასოდეს შეინახოთ პაროლი ღია ტექსტად!</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ 幻灯片 9: მომავალი ============ -->
+            <div class="slide" data-index="8">
+                <div class="slide-card">
+                    <span class="slide-icon">🚀</span>
+                    <h2 class="slide-title">პროგრამირების მომავალი</h2>
+                    <p class="slide-subtitle">ტექნოლოგიები, რომლებიც ხვალინდელ დღეს ქმნიან</p>
+                    <div class="slide-content">
+                        <p>
+                            მომავალი ეკუთვნის <span class="highlight">კვანტურ კომპიუტინგს</span>,
+                            <span class="highlight-purple">ბიოინფორმატიკას</span>,
+                            <span class="highlight-green">ნეირომორფულ ჩიპებს</span> და
+                            <span class="highlight-orange">სრულად ავტონომიურ სისტემებს</span>.
+                            პროგრამისტები იქნებიან ისინი, ვინც ამ რევოლუციას უხელმძღვანელებენ.
+                        </p>
+                        <p style="text-align:center; font-size:1.3em; margin-top:20px;">
+                            ✨ <span class="highlight-pink">დაიწყე დღეს</span> —
+                            <span class="highlight">დაწერე შენი პირველი კოდი</span> ✨
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- 导航控件 -->
+    <div class="nav-controls" id="navControls">
+        <button class="nav-btn" id="prevBtn" aria-label="წინა სლაიდი">◀</button>
+        <div class="nav-dots" id="navDots"></div>
+        <span class="slide-counter" id="slideCounter">1 / 9</span>
+        <button class="nav-btn" id="nextBtn" aria-label="შემდეგი სლაიდი">▶</button>
+    </div>
+
+    <script>
+        (function() {
+            // === 星空粒子生成 ===
+            const particlesBg = document.getElementById('particlesBg');
+            const particleCount = 80;
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                const size = Math.random() * 3 + 1.2;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDuration = Math.random() * 18 + 10 + 's';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.background = [
+                    'rgba(255,255,255,0.7)',
+                    'rgba(0,229,255,0.6)',
+                    'rgba(179,136,255,0.5)',
+                    'rgba(255,64,129,0.5)',
+                    'rgba(105,240,174,0.5)'
+                ][Math.floor(Math.random() * 5)];
+                particlesBg.appendChild(particle);
+            }
+
+            // === 幻灯片逻辑 ===
+            const slides = document.querySelectorAll('.slide');
+            const totalSlides = slides.length;
+            let currentIndex = 0;
+            let isTransitioning = false;
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const navDotsContainer = document.getElementById('navDots');
+            const slideCounter = document.getElementById('slideCounter');
+            const slidesViewport = document.getElementById('slidesViewport');
+
+            // 创建导航点
+            for (let i = 0; i < totalSlides; i++) {
+                const dot = document.createElement('button');
+                dot.classList.add('nav-dot');
+                if (i === 0) dot.classList.add('active');
+                dot.setAttribute('aria-label', `სლაიდი ${i + 1}`);
+                dot.addEventListener('click', () => goToSlide(i));
+                navDotsContainer.appendChild(dot);
+            }
+            const navDots = document.querySelectorAll('.nav-dot');
+
+            function updateCounter() {
+                slideCounter.textContent = `${currentIndex + 1} / ${totalSlides}`;
+            }
+
+            function updateDots() {
+                navDots.forEach((dot, i) => {
+                    dot.classList.toggle('active', i === currentIndex);
+                });
+            }
+
+            function goToSlide(index) {
+                if (isTransitioning || index === currentIndex || index < 0 || index >= totalSlides) return;
+                isTransitioning = true;
+
+                const oldSlide = slides[currentIndex];
+                const newSlide = slides[index];
+                const direction = index > currentIndex ? 'right' : 'left';
+
+                // 移除所有过渡类
+                slides.forEach(s => {
+                    s.classList.remove('active', 'exit-left', 'exit-right');
+                });
+
+                // 设置旧幻灯片退出
+                if (direction === 'right') {
+                    oldSlide.classList.add('exit-left');
+                } else {
+                    oldSlide.classList.add('exit-right');
+                }
+
+                // 设置新幻灯片进入
+                newSlide.classList.add('active');
+                // 强制重排以确保过渡触发
+                void newSlide.offsetWidth;
+
+                currentIndex = index;
+                updateCounter();
+                updateDots();
+
+                // 重置旧幻灯片状态（在过渡结束后）
+                setTimeout(() => {
+                    oldSlide.classList.remove('exit-left', 'exit-right');
+                    isTransitioning = false;
+                }, 700);
+            }
+
+            function nextSlide() {
+                if (currentIndex < totalSlides - 1) {
+                    goToSlide(currentIndex + 1);
+                }
+            }
+
+            function prevSlide() {
+                if (currentIndex > 0) {
+                    goToSlide(currentIndex - 1);
+                }
+            }
+
+            prevBtn.addEventListener('click', prevSlide);
+            nextBtn.addEventListener('click', nextSlide);
+
+            // 键盘导航
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+                    e.preventDefault();
+                    nextSlide();
+                } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    prevSlide();
+                } else if (e.key === 'Home') {
+                    e.preventDefault();
+                    goToSlide(0);
+                } else if (e.key === 'End') {
+                    e.preventDefault();
+                    goToSlide(totalSlides - 1);
+                }
+            });
+
+            // 触摸/滑动支持
+            let touchStartX = 0;
+            let touchStartY = 0;
+            let touchEndX = 0;
+            let touchEndY = 0;
+
+            slidesViewport.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+                touchStartY = e.changedTouches[0].screenY;
+            }, { passive: true });
+
+            slidesViewport.addEventListener('touchend', (e) => {
+                touchEndX = e.changedTouches[0].screenX;
+                touchEndY = e.changedTouches[0].screenY;
+                handleSwipe();
+            }, { passive: true });
+
+            function handleSwipe() {
+                const diffX = touchStartX - touchEndX;
+                const diffY = touchStartY - touchEndY;
+                const absDiffX = Math.abs(diffX);
+                const absDiffY = Math.abs(diffY);
+
+                // 仅当水平滑动显著大于垂直滑动时触发
+                if (absDiffX > absDiffY && absDiffX > 50) {
+                    if (diffX > 0) {
+                        // 向左滑动 → 下一个
+                        nextSlide();
+                    } else {
+                        // 向右滑动 → 上一个
+                        prevSlide();
+                    }
+                }
+            }
+
+            // 鼠标滚轮支持（桌面端）
+            let wheelTimeout;
+            slidesViewport.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                if (wheelTimeout) return;
+                wheelTimeout = setTimeout(() => {
+                    wheelTimeout = null;
+                }, 800);
+                if (e.deltaY > 30) {
+                    nextSlide();
+                } else if (e.deltaY < -30) {
+                    prevSlide();
+                }
+            }, { passive: false });
+
+            // === 加载画面 ===
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            window.addEventListener('load', () => {
+                setTimeout(() => {
+                    loadingOverlay.classList.add('hidden');
+                    // 加载完成后移除加载覆盖层
+                    setTimeout(() => {
+                        if (loadingOverlay.parentNode) {
+                            loadingOverlay.parentNode.removeChild(loadingOverlay);
+                        }
+                    }, 700);
+                }, 500);
+            });
+            // 兜底：最多等3秒强制隐藏
+            setTimeout(() => {
+                if (!loadingOverlay.classList.contains('hidden')) {
+                    loadingOverlay.classList.add('hidden');
+                    setTimeout(() => {
+                        if (loadingOverlay.parentNode) {
+                            loadingOverlay.parentNode.removeChild(loadingOverlay);
+                        }
+                    }, 700);
+                }
+            }, 3000);
+
+            // === 初始状态 ===
+            updateCounter();
+            updateDots();
+            console.log('%c🚀 პროგრამირების პრეზენტაცია მზადაა! %cგამოიყენე ისრები ან სვაიპი ნავიგაციისთვის.',
+                'font-size:16px;color:#00e5ff;', 'font-size:12px;color:#b0b0c8;');
+            console.log('%c💡 რჩევა: Home/End კლავიშებით შეგიძლია პირდაპირ პირველ/ბოლო სლაიდზე გადასვლა.',
+                'font-size:11px;color:#b388ff;');
+        })();
+    </script>
+</body>
+</html>
